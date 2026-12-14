@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EPFO || Compliance e-Proceedings</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+    }
+
+    body {
+      background-color: #ffffff;
+      color: #222222;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ================= TOP GOVERNMENT HEADER ================= */
+    .top-header {
+      background-color: #16739d;
+      color: #ffffff;
+      padding: 14px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    /* EPFO Gear/Wheel Style Emblem */
+    .epfo-logo {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 4px dashed #1b439c;
+      box-shadow: 0 0 0 2px #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #d32f2f;
+      font-weight: 800;
+      font-size: 11px;
+      line-height: 1.1;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .epfo-logo span.sub {
+      font-size: 8px;
+      color: #1b439c;
+      margin-top: 2px;
+    }
+
+    .header-titles h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      margin-bottom: 4px;
+    }
+
+    .header-titles p {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .ashoka-box {
+      text-align: center;
+      font-size: 10px;
+      font-weight: 700;
+      color: #111111;
+    }
+
+    .ashoka-icon {
+      font-size: 30px;
+      line-height: 1;
+      color: #1d2b36;
+    }
+
+    /* ================= NAVIGATION BAR (Image 1 Style) ================= */
+    .nav-bar {
+      background-color: #ebebeb;
+      border-top: 1px solid #d5d5d5;
+      border-bottom: 1px solid #cfcfcf;
+      padding: 0 32px 0 180px;
+      display: flex;
+      align-items: center;
+      gap: 32px;
+      height: 40px;
+    }
+
+    .nav-item {
+      font-size: 13px;
+      font-weight: 500;
+      color: #222222;
+      text-decoration: none;
+      text-transform: uppercase;
+      position: relative;
+      cursor: pointer;
+      transition: color 0.15s;
+      user-select: none;
+    }
+
+    .nav-item:hover,
+    .nav-item.active {
+      color: #16739d;
+      font-weight: 600;
+    }
+
+    .nav-item.has-caret::before {
+      content: "▾";
+      position: absolute;
+      left: -11px;
+      top: 5px;
+      font-size: 11px;
+      color: #222222;
+    }
+
+    /* ================= MAIN LOGIN + CHART SECTION ================= */
+    .main-wrapper {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 40px 20px;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 780px;
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.1);
+      border: 1px solid #e5e7eb;
+      background: #ffffff;
+    }
+
+    .chart-panel {
+      background-color: #16739d;
+      padding: 26px 22px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .chart-box {
+      background: #ffffff;
+      width: 100%;
+      padding: 14px 12px 10px;
+    }
+
+    .chart-canvas-wrap {
+      position: relative;
+      height: 255px;
+      width: 100%;
+    }
+
+    .custom-legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 9px;
+      margin-top: 10px;
+      font-size: 10px;
+      font-weight: 700;
+      color: #111111;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .legend-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .form-panel {
+      background-color: #ffffff;
+      padding: 34px 36px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .form-panel h2 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 17px;
+      font-weight: 600;
+      color: #111111;
+      margin-bottom: 18px;
+      text-transform: uppercase;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-control {
+      width: 100%;
+      height: 40px;
+      padding: 8px 12px;
+      font-size: 13px;
+      color: #333333;
+      background-color: #ffffff;
+      border: 1px solid #d4d8dd;
+      border-radius: 3px;
+      outline: none;
+    }
+
+    .form-control:focus {
+      border-color: #16739d;
+    }
+
+    .captcha-box {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #2b1d0e;
+      color: #f4b400;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 23px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      padding: 4px 14px;
+      border-radius: 2px;
+      margin-bottom: 12px;
+      user-select: none;
+      cursor: pointer;
+      font-style: italic;
+    }
+
+    .btn-login {
+      width: 100%;
+      height: 40px;
+      background-color: #4ea867;
+      border: none;
+      border-radius: 3px;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+
+    .btn-login:hover {
+      background-color: #419458;
+    }
+
+    .support-note {
+      margin-top: 22px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: #222222;
+    }
+
+    /* ================= CASE STATUS REPORT POPUP (Image 2 Style) ================= */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.35);
+      z-index: 1000;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 36px 16px;
+      overflow-y: auto;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .public-window {
+      width: 100%;
+      max-width: 720px;
+      background: #ffffff;
+      border: 1px solid #888888;
+      border-radius: 6px;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.35);
+      overflow: hidden;
+      animation: popIn 0.18s ease-out;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.97); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    /* Window Title Bar */
+    .window-titlebar {
+      background: #2b2a33;
+      color: #ffffff;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+    }
+
+    .window-titlebar .win-close {
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      font-size: 16px;
+      cursor: pointer;
+      padding: 0 6px;
+      line-height: 1;
+    }
+
+    .window-titlebar .win-close:hover {
+      color: #ff6b6b;
+    }
+
+    /* Sub-Portal Header inside Popup */
+    .popup-gov-header {
+      background-color: #16739d;
+      color: #ffffff;
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .popup-gov-header .epfo-logo {
+      width: 50px;
+      height: 50px;
+      font-size: 9px;
+      border-width: 3px;
+    }
+
+    .popup-gov-header h2 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .popup-gov-header p {
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+    }
+
+    /* Government Classic Form Table Grid */
+    .report-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      color: #111111;
+    }
+
+    .report-table td {
+      border: 1px solid #d8d6c8;
+      padding: 8px 12px;
+      vertical-align: middle;
+    }
+
+    .khaki-band {
+      background-color: #dfdcca;
+      height: 28px;
+    }
+
+    .report-banner {
+      background-color: #dfdcca;
+      text-align: center;
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 0.4px;
+      padding: 12px !important;
+      text-decoration: underline;
+    }
+
+    .row-shaded {
+      background-color: #f4f4f2;
+    }
+
+    .row-white {
+      background-color: #ffffff;
+    }
+
+    .field-label {
+      font-weight: 700;
+      font-size: 11.5px;
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .req-star {
+      color: #d32f2f;
+      margin-right: 2px;
+    }
+
+    .gov-input,
+    .gov-select {
+      height: 26px;
+      padding: 2px 6px;
+      font-size: 12px;
+      border: 1px solid #999999;
+      background-color: #ffffff;
+      color: #111111;
+      border-radius: 2px;
+    }
+
+    .gov-input {
+      width: 165px;
+    }
+
+    .gov-select {
+      width: 185px;
+    }
+
+    .gov-select.wide {
+      width: 310px;
+    }
+
+    .btn-gov-search {
+      background-color: #1976b2;
+      color: #ffffff;
+      border: 1px solid #125a88;
+      border-radius: 2px;
+      padding: 6px 18px;
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      cursor: pointer;
+      letter-spacing: 0.4px;
+    }
+
+    .btn-gov-search:hover {
+      background-color: #135d8d;
+    }
+
+    /* Search Result Preview Box */
+    .result-area {
+      display: none;
+      padding: 12px 14px;
+      background: #fafafa;
+      border-top: 1px solid #cccccc;
+      font-size: 12px;
+    }
+
+    .result-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 11.5px;
+    }
+
+    .result-table th {
+      background: #16739d;
+      color: #ffffff;
+      padding: 6px 8px;
+      text-align: left;
+      border: 1px solid #125a88;
+    }
+
+    .result-table td {
+      padding: 6px 8px;
+      border: 1px solid #cccccc;
+      background: #ffffff;
+    }
+
+    @media (max-width: 768px) {
+      .login-card { grid-template-columns: 1fr; }
+      .nav-bar { padding: 0 14px; gap: 16px; overflow-x: auto; }
+      .header-titles h1 { font-size: 20px; }
+      .gov-select.wide { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= MAIN PORTAL HEADER ================= -->
+  <header class="top-header">
+    <div class="header-left">
+      <div class="epfo-logo">
+        <span>EPFO</span>
+        <span class="sub">INDIA</span>
+      </div>
+      <div class="header-titles">
+        <h1>Compliance e-Proceedings - EPFO, India</h1>
+        <p>MINISTRY OF LABOUR &amp; EMPLOYMENT, GOVERNMENT OF INDIA</p>
+      </div>
+    </div>
+    <div class="ashoka-box">
+      <div class="ashoka-icon">⚜</div>
+      <div>सत्यमेव जयते</div>
+    </div>
+  </header>
+
+  <!-- ================= NAVIGATION BAR ================= -->
+  <nav class="nav-bar">
+    <a class="nav-item has-caret" onclick="alert('MIS REPORT menu selected')">MIS REPORT</a>
+    <a class="nav-item active" onclick="openCaseStatusModal()">CASE STATUS</a>
+    <a class="nav-item" onclick="alert('DAILY ORDER menu selected')">DAILY ORDER</a>
+    <a class="nav-item" onclick="alert('FINAL ORDER menu selected')">FINAL ORDER</a>
+    <a class="nav-item" onclick="alert('CAUSE LIST menu selected')">CAUSE LIST</a>
+    <a class="nav-item has-caret" onclick="alert('HO REPORTS menu selected')">HO REPORTS</a>
+  </nav>
+
+  <!-- ================= MAIN LOGIN & CHART AREA ================= -->
+  <main class="main-wrapper">
+    <div class="login-card">
+      <section class="chart-panel">
+        <div class="chart-box">
+          <div class="chart-canvas-wrap">
+            <canvas id="proceedingsChart"></canvas>
+          </div>
+          <div class="custom-legend">
+            <span class="legend-item"><span class="legend-dot" style="background:#1c8adb;"></span>O.B.</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#f5b0b6;"></span>INITIATED</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#79b968;"></span>DISPOSED</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#e5df8c;"></span>PENDING (as on 14-12-2026)</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="form-panel">
+        <h2>LOGIN TO EPFO!</h2>
+        <form onsubmit="handleLogin(event)">
+          <div class="form-group">
+            <input type="text" class="form-control" placeholder="Username" required />
+          </div>
+          <div class="form-group">
+            <input type="password" class="form-control" placeholder="Password" required />
+          </div>
+          <div id="captchaDisplay" class="captcha-box" title="Click to refresh" onclick="generateCaptcha()">Cg1o6W</div>
+          <div class="form-group">
+            <input type="text" id="captchaInput" class="form-control" placeholder="Enter Above Value..." required />
+          </div>
+          <button type="submit" class="btn-login">LOGIN</button>
+          <div id="loginMsg" style="margin-top:8px; font-size:12px;"></div>
+        </form>
+
+        <p class="support-note">
+          Technical issues may kindly be reported through <strong>'Samadhan Setu' ONLY.</strong>
+        </p>
+      </section>
+    </div>
+  </main>
+
+  <!-- ================= CASE STATUS REPORT POPUP MODAL ================= -->
+  <div id="caseStatusModal" class="modal-overlay" onclick="outsideClose(event)">
+    <div class="public-window">
+      <!-- Browser/Popup Window Top Bar -->
+      <div class="window-titlebar">
+        <span>EPFO || Public — Case Status Search</span>
+        <button class="win-close" title="Close" onclick="closeCaseStatusModal()">✕</button>
+      </div>
+
+      <!-- EPFO Sub-Header inside Popup -->
+      <div class="popup-gov-header">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div class="epfo-logo">
+            <span>EPFO</span>
+            <span class="sub">INDIA</span>
+          </div>
+          <div>
+            <h2>Compliance e-Proceedings - EPFO, India</h2>
+            <p>MINISTRY OF LABOUR &amp; EMPLOYMENT, GOVERNMENT OF INDIA</p>
+          </div>
+        </div>
+        <div class="ashoka-box">
+          <div class="ashoka-icon" style="font-size:24px;">⚜</div>
+          <div style="font-size:9px;">सत्यमेव जयते</div>
+        </div>
+      </div>
+
+      <!-- Exact Government Form Grid -->
+      <table class="report-table">
+        <tr>
+          <td colspan="3" class="khaki-band"></td>
+        </tr>
+
+        <!-- Select EPFO Office -->
+        <tr class="row-white">
+          <td style="width: 34%; font-weight: 600;">Select EPFO Office :</td>
+          <td style="width: 44%;">
+            <select id="epfoOffice" class="gov-select">
+              <option value="All">All</option>
+              <option value="RO Delhi (Central)">RO Delhi (Central)</option>
+              <option value="RO Chandigarh">RO Chandigarh</option>
+              <option value="RO Ludhiana">RO Ludhiana</option>
+              <option value="RO Jalandhar">RO Jalandhar</option>
+              <option value="RO Patna">RO Patna</option>
+              <option value="RO Mumbai (Bandra)">RO Mumbai (Bandra)</option>
+            </select>
+          </td>
+          <td style="width: 22%;"></td>
+        </tr>
+
+        <!-- Section Heading -->
+        <tr>
+          <td colspan="3" class="report-banner">CASE STATUS REPORT</td>
+        </tr>
+
+        <!-- Row 1: Filing Date From / To -->
+        <tr class="row-shaded">
+          <td>
+            <label class="field-label"><span class="req-star">*</span>FILING DATE(FROM):</label>
+            <input type="date" id="filingFrom" class="gov-input" />
+          </td>
+          <td>
+            <label class="field-label"><span class="req-star">*</span>FILING DATE(TO):</label>
+            <input type="date" id="filingTo" class="gov-input" />
+          </td>
+          <td style="text-align: center;">
+            <button type="button" class="btn-gov-search" onclick="runCaseSearch('Filing Date')">SEARCH</button>
+          </td>
+        </tr>
+
+        <!-- Row 2: Select Case Type -->
+        <tr class="row-white">
+          <td colspan="2">
+            <label class="field-label">Select Case Type:</label>
+            <select id="caseType" class="gov-select wide">
+              <option value="">Select</option>
+              <option value="7A - Assessment of Dues">7A - Assessment of Dues</option>
+              <option value="14B - Levy of Damages">14B - Levy of Damages</option>
+              <option value="7B - Review of Order">7B - Review of Order</option>
+              <option value="7C - Escaped Amount">7C - Escaped Amount</option>
+              <option value="26B - Membership Dispute">26B - Membership Dispute</option>
+            </select>
+          </td>
+          <td style="text-align: center;">
+            <button type="button" class="btn-gov-search" onclick="runCaseSearch('Case Type')">SEARCH</button>
+          </td>
+        </tr>
+
+        <!-- Row 3: Diary No & Diary Year -->
+        <tr class="row-shaded">
+          <td>
+            <label class="field-label">Enter Diary No :</label>
+            <input type="text" id="diaryNo" class="gov-input" />
+          </td>
+          <td>
+            <label class="field-label">Enter Diary Year :</label>
+            <input type="text" id="diaryYear" class="gov-input" maxlength="4" />
+          </td>
+          <td style="text-align: center;">
+            <button type="button" class="btn-gov-search" onclick="runCaseSearch('Diary No')">SEARCH</button>
+          </td>
+        </tr>
+
+        <!-- Row 4: Party Name -->
+        <tr class="row-white">
+          <td colspan="2">
+            <label class="field-label">Enter party name :</label>
+            <input type="text" id="partyName" class="gov-input" />
+          </td>
+          <td style="text-align: center;">
+            <button type="button" class="btn-gov-search" onclick="runCaseSearch('Party Name')">SEARCH</button>
+          </td>
+        </tr>
+
+        <!-- Row 5: EST Code -->
+        <tr class="row-shaded">
+          <td colspan="2">
+            <label class="field-label">Enter EST code :</label>
+            <input type="text" id="estCode" class="gov-input" />
+          </td>
+          <td style="text-align: center;">
+            <button type="button" class="btn-gov-search" onclick="runCaseSearch('EST Code')">SEARCH</button>
+          </td>
+        </tr>
+      </table>
+
+      <!-- Dynamic Search Results Preview -->
+      <div id="searchResultArea" class="result-area">
+        <div id="resultSummary" style="font-weight: 700; color: #16739d;"></div>
+        <table class="result-table">
+          <thead>
+            <tr>
+              <th>Diary No / Year</th>
+              <th>EST Code</th>
+              <th>Party Name</th>
+              <th>Case Type</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="resultTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    Chart.register(ChartDataLabels);
+
+    // Pie Chart
+    new Chart(document.getElementById("proceedingsChart").getContext("2d"), {
+      type: "pie",
+      data: {
+        labels: ["INITIATED", "DISPOSED", "PENDING", "O.B."],
+        datasets: [{
+          data: [562771, 531096, 61866, 30192],
+          backgroundColor: ["#f5b0b6", "#79b968", "#e5df8c", "#1c8adb"],
+          borderWidth: 0
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        rotation: 135,
+        plugins: {
+          legend: { display: false },
+          datalabels: {
+            color: "#111111",
+            font: { size: 10, weight: "600" },
+            formatter: (v) => Number(v).toLocaleString()
+          }
+        }
+      }
+    });
+
+    // Captcha
+    let currentCaptcha = "Cg1o6W";
+    function generateCaptcha() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
+      currentCaptcha = Array.from({ length: 6 }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
+      document.getElementById("captchaDisplay").textContent = currentCaptcha;
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const val = document.getElementById("captchaInput").value.trim();
+      const msg = document.getElementById("loginMsg");
+      if (val !== currentCaptcha) {
+        msg.style.color = "#c62828";
+        msg.textContent = "Invalid captcha! Please try again.";
+        generateCaptcha();
+        return;
+      }
+      msg.style.color = "#2e7d32";
+      msg.textContent = "Login validated successfully.";
+    }
+
+    // Modal Open / Close
+    function openCaseStatusModal() {
+      document.getElementById("caseStatusModal").classList.add("open");
+    }
+
+    function closeCaseStatusModal() {
+      document.getElementById("caseStatusModal").classList.remove("open");
+    }
+
+    function outsideClose(e) {
+      if (e.target.id === "caseStatusModal") {
+        closeCaseStatusModal();
+      }
+    }
+
+    // Working Search Preview inside Case Status Report
+    function runCaseSearch(searchBy) {
+      const office = document.getElementById("epfoOffice").value;
+      const diaryNo = document.getElementById("diaryNo").value.trim() || "1042";
+      const diaryYear = document.getElementById("diaryYear").value.trim() || "2026";
+      const party = document.getElementById("partyName").value.trim() || "M/S ABC LOGISTICS PVT LTD";
+      const est = document.getElementById("estCode").value.trim() || "PNCHD0045123000";
+      const cType = document.getElementById("caseType").value || "7A - Assessment of Dues";
+
+      const resultBox = document.getElementById("searchResultArea");
+      const summary = document.getElementById("resultSummary");
+      const tbody = document.getElementById("resultTableBody");
+
+      summary.textContent = `Search Results (${searchBy}) — Office: ${office}`;
+      tbody.innerHTML = `
+        <tr>
+          <td>${diaryNo} / ${diaryYear}</td>
+          <td>${est}</td>
+          <td>${party.toUpperCase()}</td>
+          <td>${cType}</td>
+          <td style="color:#2e7d32; font-weight:700;">PENDING FOR HEARING</td>
+        </tr>
+      `;
+      resultBox.style.display = "block";
+    }
+  </script>
+</body>
+</html>
